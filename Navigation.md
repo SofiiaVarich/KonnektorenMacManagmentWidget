@@ -11,7 +11,7 @@ Konnektoren is a launcher with three floating panels on the primary display. Sel
 
 | **Development** | Shows a vertical list of development links. The bundled catalog places GitLab directly below GitHub and uses `https://gitlab.com/` as its default destination. |
 
-[`DashboardApp`](App/DashboardApp.swift) pins Products to the top, Marketing & Social to the left, and Development to the right of the primary display’s usable area. The center stays clear, and the side panels scroll independently. The panels float above ordinary windows while the app runs and can follow macOS Spaces; system UI and some full-screen modes can cover them. Use the Konnektoren menu bar icon to quit.
+[`DashboardApp`](App/DashboardApp.swift) pins Products to the top, Marketing & Social to the left, and Development to the right of the primary display’s usable area. The center stays clear, and the side panels scroll independently. The panels float above ordinary windows while the app runs and can follow macOS Spaces; system UI and some full-screen modes can cover them. Click **Fold** beside the top strip to hide all three strips. Click **Show** in the same spot to restore them. Use the Konnektoren menu bar icon to quit.
 
 ## Link controls and activation
 

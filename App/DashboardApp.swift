@@ -8,6 +8,9 @@ final class DashboardApp: NSObject, NSApplicationDelegate {
     private var panels: [DashboardRegion: NSPanel] = [:]
     private var statusItem: NSStatusItem?
     private var linkCounts: [DashboardRegion: Int] = [:]
+    private var foldPanel: NSPanel?
+
+    private var isFolded = false
 
     static func main() {
         let app = NSApplication.shared
@@ -38,23 +41,15 @@ final class DashboardApp: NSObject, NSApplicationDelegate {
         item.menu = menu
         statusItem = item
 
+        let control = makePanel(title: "Konnektoren controls")
+        foldPanel = control
+        updateFoldButton()
+
         for region in DashboardRegion.allCases {
             let count = region.links(in: catalog).count
             guard count > 0 else { continue }
             linkCounts[region] = count
-            let panel = EdgePanel(
-                contentRect: NSRect(x: 0, y: 0, width: 200, height: 120),
-                styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false
-            )
-            panel.title = region.title
-            panel.setAccessibilityLabel(region.title)
-            panel.level = .floating
-            panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle]
-            panel.hidesOnDeactivate = false
-            panel.isMovable = false
-            panel.isOpaque = false
-            panel.backgroundColor = .clear
-            panel.hasShadow = false
+            let panel = makePanel(title: region.title)
             panel.contentView = NSHostingView(rootView: DashboardView(region: region, catalog: catalog))
             panels[region] = panel
         }
@@ -65,12 +60,66 @@ final class DashboardApp: NSObject, NSApplicationDelegate {
         positionPanels()
     }
 
+    private func toggleFold() {
+        isFolded.toggle()
+        updateFoldButton()
+        positionPanels()
+    }
+
+    private func updateFoldButton() {
+        let label = isFolded ? "Show all Konnektoren links" : "Fold all Konnektoren links"
+        let button = Button { [weak self] in
+            self?.toggleFold()
+        } label: {
+            Label(isFolded ? "Show" : "Fold", systemImage: isFolded ? "plus.circle" : "minus.circle")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(.white)
+                .frame(width: 76, height: 32)
+                .background(Color(white: 0.12), in: Capsule())
+                .overlay { Capsule().strokeBorder(.white.opacity(0.75), lineWidth: 1) }
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .help(label)
+        .accessibilityLabel(label)
+        foldPanel?.contentView = NSHostingView(rootView: button)
+    }
+
+    private func makePanel(title: String) -> NSPanel {
+        let panel = EdgePanel(
+            contentRect: NSRect(x: 0, y: 0, width: 200, height: 120),
+            styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false
+        )
+        panel.title = title
+        panel.setAccessibilityLabel(title)
+        panel.level = .floating
+        panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle]
+        panel.hidesOnDeactivate = false
+        panel.isMovable = false
+        panel.isOpaque = false
+        panel.backgroundColor = .clear
+        panel.hasShadow = false
+        return panel
+    }
+
     private func positionPanels() {
         guard let screen = NSScreen.screens.first else { return }
         let bounds = screen.visibleFrame.insetBy(dx: 6, dy: 6)
         guard bounds.width > 0, bounds.height > 0 else { return }
-        let topWidth = min(bounds.width, LinkBubble.width * CGFloat(linkCounts[.products, default: 0]))
+        let controlWidth = min(76, bounds.width)
+        let controlHeight = min(32, bounds.height)
+        let gap: CGFloat = linkCounts[.products, default: 0] > 0 ? 6 : 0
+        let topWidth = min(max(0, bounds.width - controlWidth - gap),
+                           LinkBubble.width * CGFloat(linkCounts[.products, default: 0]))
         let topHeight = min(bounds.height, LinkBubble.height)
+        let topStart = bounds.midX - (controlWidth + gap + topWidth) / 2
+        foldPanel?.setFrame(NSRect(x: topStart, y: bounds.maxY - (topHeight + controlHeight) / 2,
+                                   width: controlWidth, height: controlHeight), display: true)
+        foldPanel?.orderFrontRegardless()
+        if isFolded {
+            for panel in panels.values { panel.orderOut(nil) }
+            return
+        }
         let sideWidth = min(bounds.width / 2, LinkBubble.width)
         let sideTop = bounds.maxY - (topWidth > 0 ? topHeight + 6 : 0)
         func sideFrame(_ region: DashboardRegion, x: CGFloat) -> NSRect {
@@ -78,7 +127,7 @@ final class DashboardApp: NSObject, NSApplicationDelegate {
             return NSRect(x: x, y: sideTop - height, width: sideWidth, height: height)
         }
         let frames: [DashboardRegion: NSRect] = [
-            .products: NSRect(x: bounds.midX - topWidth / 2, y: bounds.maxY - topHeight,
+            .products: NSRect(x: topStart + controlWidth + gap, y: bounds.maxY - topHeight,
                               width: topWidth, height: topHeight),
             .marketing: sideFrame(.marketing, x: bounds.minX),
             .development: sideFrame(.development, x: bounds.maxX - sideWidth)
