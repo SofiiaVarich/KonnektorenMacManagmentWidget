@@ -66,6 +66,32 @@ final class DashboardApp: NSObject, NSApplicationDelegate {
         positionPanels()
     }
 
+    private static let foldControlWidth: CGFloat = 102
+    private static let foldPositionKey = "foldControlPosition"
+    private var dragOffset: NSPoint?
+
+    private func moveFoldControl() {
+        guard let panel = foldPanel, let bounds = NSScreen.screens.first?.visibleFrame.insetBy(dx: 6, dy: 6) else { return }
+        let mouse = NSEvent.mouseLocation
+        let origin = panel.frame.origin
+        let offset = dragOffset ?? NSPoint(x: origin.x - mouse.x, y: origin.y - mouse.y)
+        dragOffset = offset
+        panel.setFrameOrigin(clampFoldOrigin(NSPoint(x: mouse.x + offset.x, y: mouse.y + offset.y),
+                                             size: panel.frame.size, to: bounds))
+        panel.orderFrontRegardless()
+    }
+
+    private func finishMovingFoldControl() {
+        guard dragOffset != nil, let origin = foldPanel?.frame.origin else { return }
+        dragOffset = nil
+        UserDefaults.standard.set(NSStringFromPoint(origin), forKey: Self.foldPositionKey)
+    }
+
+    private func clampFoldOrigin(_ origin: NSPoint, size: NSSize, to bounds: NSRect) -> NSPoint {
+        NSPoint(x: max(bounds.minX, min(origin.x, bounds.maxX - size.width)),
+                y: max(bounds.minY, min(origin.y, bounds.maxY - size.height)))
+    }
+
     private func updateFoldButton() {
         let label = isFolded ? "Show all Konnektoren links" : "Fold all Konnektoren links"
         let button = Button { [weak self] in
@@ -82,7 +108,21 @@ final class DashboardApp: NSObject, NSApplicationDelegate {
         .buttonStyle(.plain)
         .help(label)
         .accessibilityLabel(label)
-        foldPanel?.contentView = NSHostingView(rootView: button)
+        let control = HStack(spacing: 4) {
+            Image(systemName: "line.3.horizontal")
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(.white)
+                .frame(width: 22, height: 28)
+                .background(Color(white: 0.12), in: Capsule())
+                .overlay { Capsule().strokeBorder(.white.opacity(0.75), lineWidth: 1) }
+                .contentShape(Rectangle())
+                .help("Drag to move the Fold / Show button")
+                .gesture(DragGesture(minimumDistance: 0)
+                    .onChanged { [weak self] _ in self?.moveFoldControl() }
+                    .onEnded { [weak self] _ in self?.finishMovingFoldControl() })
+            button
+        }
+        foldPanel?.contentView = NSHostingView(rootView: control)
     }
 
     private func makePanel(title: String) -> NSPanel {
@@ -106,28 +146,30 @@ final class DashboardApp: NSObject, NSApplicationDelegate {
         guard let screen = NSScreen.screens.first else { return }
         let bounds = screen.visibleFrame.insetBy(dx: 6, dy: 6)
         guard bounds.width > 0, bounds.height > 0 else { return }
-        let controlWidth = min(76, bounds.width)
+        let controlWidth = min(Self.foldControlWidth, bounds.width)
         let controlHeight = min(32, bounds.height)
         let gap: CGFloat = linkCounts[.products, default: 0] > 0 ? 6 : 0
-        let topWidth = min(max(0, bounds.width - controlWidth - gap),
+        let topWidth = min(max(0, bounds.width - 2 * (controlWidth + gap)),
                            LinkBubble.width * CGFloat(linkCounts[.products, default: 0]))
         let topHeight = min(bounds.height, LinkBubble.height)
-        let topStart = bounds.midX - (controlWidth + gap + topWidth) / 2
-        foldPanel?.setFrame(NSRect(x: topStart, y: bounds.maxY - (topHeight + controlHeight) / 2,
-                                   width: controlWidth, height: controlHeight), display: true)
-        foldPanel?.orderFrontRegardless()
+        let controlSize = NSSize(width: controlWidth, height: controlHeight)
+        let savedOrigin = UserDefaults.standard.string(forKey: Self.foldPositionKey).map(NSPointFromString)
+        let defaultOrigin = NSPoint(x: bounds.maxX - controlWidth, y: bounds.maxY - controlHeight)
+        let origin = clampFoldOrigin(savedOrigin ?? defaultOrigin, size: controlSize, to: bounds)
+        foldPanel?.setFrame(NSRect(origin: origin, size: controlSize), display: true)
+        defer { foldPanel?.orderFrontRegardless() }
         if isFolded {
             for panel in panels.values { panel.orderOut(nil) }
             return
         }
         let sideWidth = min(bounds.width / 2, LinkBubble.width)
-        let sideTop = bounds.maxY - (topWidth > 0 ? topHeight + 6 : 0)
+        let sideTop = bounds.maxY - max(topWidth > 0 ? topHeight : 0, controlHeight) - 6
         func sideFrame(_ region: DashboardRegion, x: CGFloat) -> NSRect {
             let height = min(max(1, sideTop - bounds.minY), LinkBubble.height * CGFloat(linkCounts[region, default: 0]))
             return NSRect(x: x, y: sideTop - height, width: sideWidth, height: height)
         }
         let frames: [DashboardRegion: NSRect] = [
-            .products: NSRect(x: topStart + controlWidth + gap, y: bounds.maxY - topHeight,
+            .products: NSRect(x: bounds.midX - topWidth / 2, y: bounds.maxY - topHeight,
                               width: topWidth, height: topHeight),
             .marketing: sideFrame(.marketing, x: bounds.minX),
             .development: sideFrame(.development, x: bounds.maxX - sideWidth)
