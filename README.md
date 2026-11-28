@@ -1,6 +1,14 @@
 # KonnektorenMacManagmentWidget
-KonnektorenMacManagmentWidget
-KonnektorenMacManagmentWidget
+
+## Run
+
+From the repository root on macOS:
+
+```sh
+DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcrun swift run KonnektorenDashboard
+```
+
+If start at login is enabled, you don’t need to run this manually.
 A macOS management dashboard for the entire Konnektoren ecosystem. A single visual workspace for accessing products, managing marketing activities, discovering social media trends and accessing development tools.
 Vision
 Create a central command center for Konnektoren that provides quick access to the tools and information needed to develop, promote and manage its products.
@@ -98,7 +106,7 @@ Roadmap
 - [ ] Add light mode, dark mode and accessibility support.
 - [ ] Explore an optional WidgetKit companion.
 Project Status
-The initial SwiftUI launcher is available. Official product and profile URLs, brand assets, integrations, and licensing are still to be confirmed. The bundled catalog uses generic service links and leaves the product strip empty until official products are configured.
+The initial SwiftUI launcher is available. Official product and profile URLs, brand assets, integrations, and licensing are still to be confirmed. The bundled catalog includes `konnektoren.help` and `music.konnektoren.help` at the top, plus generic service links on the sides.
 
 ## Build and run
 
@@ -117,6 +125,17 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcrun swift run Konnekt
 
 Edit `Resources/links.json` and rebuild to configure the dashboard. To add a product, use `products` as its category. Icons are SF Symbol names for now. In-app editing and live trend data are not implemented.
 
-See [Architecture](ARCHITECTURE.md) and [Design](DESIGN.md) for the broader plan.
+## Start at login
+
+The per-user LaunchAgent `help.konnektoren.dashboard` starts the dashboard when you log in to macOS, without opening Zed or Terminal. It runs the existing `.build/debug/KonnektorenDashboard` executable directly. If you clean `.build`, rebuild before the next login; if you move the repository, update the executable path in the LaunchAgent.
+
+To disable automatic startup, unload and remove its plist:
+
+```sh
+launchctl bootout "gui/$(id -u)" "$HOME/Library/LaunchAgents/help.konnektoren.dashboard.plist"
+rm "$HOME/Library/LaunchAgents/help.konnektoren.dashboard.plist"
+```
+
+See [Navigation](Navigation.md), [Architecture](ARCHITECTURE.md), and [Design](DESIGN.md) for more details.
 License
 To be determined.

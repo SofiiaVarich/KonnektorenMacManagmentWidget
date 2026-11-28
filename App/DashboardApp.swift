@@ -7,6 +7,7 @@ import SwiftUI
 final class DashboardApp: NSObject, NSApplicationDelegate {
     private var panels: [DashboardRegion: NSPanel] = [:]
     private var statusItem: NSStatusItem?
+    private var linkCounts: [DashboardRegion: Int] = [:]
 
     static func main() {
         let app = NSApplication.shared
@@ -38,6 +39,9 @@ final class DashboardApp: NSObject, NSApplicationDelegate {
         statusItem = item
 
         for region in DashboardRegion.allCases {
+            let count = region.links(in: catalog).count
+            guard count > 0 else { continue }
+            linkCounts[region] = count
             let panel = EdgePanel(
                 contentRect: NSRect(x: 0, y: 0, width: 200, height: 120),
                 styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false
@@ -50,7 +54,7 @@ final class DashboardApp: NSObject, NSApplicationDelegate {
             panel.isMovable = false
             panel.isOpaque = false
             panel.backgroundColor = .clear
-            panel.hasShadow = true
+            panel.hasShadow = false
             panel.contentView = NSHostingView(rootView: DashboardView(region: region, catalog: catalog))
             panels[region] = panel
         }
@@ -65,15 +69,19 @@ final class DashboardApp: NSObject, NSApplicationDelegate {
         guard let screen = NSScreen.screens.first else { return }
         let bounds = screen.visibleFrame.insetBy(dx: 6, dy: 6)
         guard bounds.width > 0, bounds.height > 0 else { return }
-        let topWidth = min(bounds.width, 640)
-        let topHeight = min(bounds.height / 3, 120)
-        let sideWidth = min(bounds.width / 4, 184)
-        let sideHeight = max(1, bounds.height - topHeight - 6)
+        let topWidth = min(bounds.width, LinkBubble.width * CGFloat(linkCounts[.products, default: 0]))
+        let topHeight = min(bounds.height, LinkBubble.height)
+        let sideWidth = min(bounds.width / 2, LinkBubble.width)
+        let sideTop = bounds.maxY - (topWidth > 0 ? topHeight + 6 : 0)
+        func sideFrame(_ region: DashboardRegion, x: CGFloat) -> NSRect {
+            let height = min(max(1, sideTop - bounds.minY), LinkBubble.height * CGFloat(linkCounts[region, default: 0]))
+            return NSRect(x: x, y: sideTop - height, width: sideWidth, height: height)
+        }
         let frames: [DashboardRegion: NSRect] = [
             .products: NSRect(x: bounds.midX - topWidth / 2, y: bounds.maxY - topHeight,
                               width: topWidth, height: topHeight),
-            .marketing: NSRect(x: bounds.minX, y: bounds.minY, width: sideWidth, height: sideHeight),
-            .development: NSRect(x: bounds.maxX - sideWidth, y: bounds.minY, width: sideWidth, height: sideHeight)
+            .marketing: sideFrame(.marketing, x: bounds.minX),
+            .development: sideFrame(.development, x: bounds.maxX - sideWidth)
         ]
         for (region, rect) in frames {
             panels[region]?.setFrame(rect, display: true)

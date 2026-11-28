@@ -1,7 +1,7 @@
 import Catalog
 import SwiftUI
 
- enum DashboardRegion: CaseIterable {
+enum DashboardRegion: CaseIterable {
     case products, marketing, development
 
     var title: String {
@@ -9,6 +9,16 @@ import SwiftUI
         case .products: "Konnektoren Products"
         case .marketing: "Marketing & Social"
         case .development: "Development"
+        }
+    }
+
+    func links(in catalog: LinkCatalog) -> [DashboardLink] {
+        switch self {
+        case .products: catalog.links(in: .products)
+        case .marketing:
+            [LinkCategory.social, .management, .creation, .analytics, .discovery]
+                .flatMap { catalog.links(in: $0) }
+        case .development: catalog.links(in: .development)
         }
     }
 }
@@ -19,60 +29,25 @@ struct DashboardView: View {
     @State private var failedURL: URL?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(region.title).font(.headline).accessibilityAddTraits(.isHeader)
-            switch region {
-            case .products:
-                if catalog.links(in: .products).isEmpty {
-                    Text("No products configured yet.").foregroundStyle(.secondary)
-                } else {
-                    ScrollView(.horizontal) {
-                        HStack(spacing: 12) { links(.products) }
-                            .padding(.horizontal, 4)
+        let horizontal = region == .products
+        let layout = horizontal ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(spacing: 0))
+        ScrollView(horizontal ? .horizontal : .vertical) {
+            layout {
+                ForEach(region.links(in: catalog)) { link in
+                    LinkBubble(link: link) {
+                        if !BrowserOpener().open(link.url) { failedURL = link.url }
                     }
                 }
-            case .marketing:
-                sideScroll {
-                    group("Social profiles", .social)
-                    group("Management", .management)
-                    group("Content creation", .creation)
-                    group("Analytics", .analytics)
-                    group("Trends & Ideas", .discovery)
-                }
-            case .development:
-                sideScroll { links(.development) }
-            }
-            if let failedURL {
-                Button("Could not open link — dismiss") { self.failedURL = nil }
-                    .help(failedURL.absoluteString)
             }
         }
-        .padding(10)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
-    }
-
-    private func sideScroll<Content: View>(@ViewBuilder content: () -> Content) -> some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 8, content: content)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(4)
-        }
-    }
-
-    @ViewBuilder
-    private func group(_ title: String, _ category: LinkCategory) -> some View {
-        if !catalog.links(in: category).isEmpty {
-            Text(title).font(.subheadline.bold()).accessibilityAddTraits(.isHeader)
-            links(category)
-        }
-    }
-
-    private func links(_ category: LinkCategory) -> some View {
-        ForEach(catalog.links(in: category)) { link in
-            LinkBubble(link: link) {
-                failedURL = BrowserOpener().open(link.url) ? nil : link.url
-            }
+        .scrollIndicators(.hidden)
+        .accessibilityLabel(region.title)
+        .alert("Could not open link", isPresented: Binding(
+            get: { failedURL != nil }, set: { if !$0 { failedURL = nil } }
+        )) {
+            Button("OK", role: .cancel) { failedURL = nil }
+        } message: {
+            Text(failedURL?.absoluteString ?? "")
         }
     }
 }

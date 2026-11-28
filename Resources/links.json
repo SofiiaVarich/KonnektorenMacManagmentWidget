@@ -1,10 +1,12 @@
 {
   "schemaVersion": 1,
   "links": [
+    {"id":"konnektoren","name":"konnektoren.help","icon":"character.bubble.fill","url":"https://konnektoren.help/","category":"products","priority":1,"enabled":true},
+    {"id":"konnektoren-music","name":"music.konnektoren.help","icon":"headphones","url":"https://music.konnektoren.help/","category":"products","priority":2,"enabled":true},
     {"id":"instagram","name":"Instagram","icon":"camera","url":"https://www.instagram.com/","category":"social","priority":1,"enabled":true},
     {"id":"tiktok","name":"TikTok","icon":"music.note","url":"https://www.tiktok.com/","category":"social","priority":2,"enabled":true},
     {"id":"linkedin","name":"LinkedIn","icon":"person.2","url":"https://www.linkedin.com/","category":"social","priority":3,"enabled":true},
-    {"id":"youtube","name":"YouTube","icon":"play.rectangle","url":"https://www.youtube.com/","category":"social","priority":4,"enabled":true},
+    {"id":"youtube","name":"YouTube","icon":"play.rectangle.fill","url":"https://www.youtube.com/","category":"social","priority":4,"enabled":true},
     {"id":"buffer","name":"Buffer","icon":"calendar","url":"https://buffer.com/","category":"management","priority":1,"enabled":true},
     {"id":"canva","name":"Canva","icon":"paintbrush","url":"https://www.canva.com/","category":"creation","priority":1,"enabled":true},
     {"id":"analytics","name":"Google Analytics","icon":"chart.bar","url":"https://analytics.google.com/","category":"analytics","priority":1,"enabled":true},
