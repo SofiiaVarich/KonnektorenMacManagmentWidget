@@ -20,11 +20,13 @@ struct LinkBubble: View {
                 .foregroundStyle(.white)
                 .frame(width: Self.diameter, height: Self.diameter)
                 .background {
-                    Circle().fill(Color(white: 0.12))
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                            .fill(.linearGradient(colors: [tint, tint.opacity(0.65)],
+                                                                  startPoint: .topLeading, endPoint: .bottomTrailing))
                 }
                 .overlay {
-                                    Circle().strokeBorder(tint.gradient, lineWidth: 2.5)
-                                        .shadow(color: tint.opacity(0.45), radius: 3)
+                                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .strokeBorder(.white.opacity(0.22), lineWidth: 1)
                                 }
                 .accessibilityHidden(true)
         }

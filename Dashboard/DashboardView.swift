@@ -29,13 +29,8 @@ struct DashboardView: View {
     @State private var failedURL: URL?
     static let railPadding: CGFloat = 8
 
-    private var railShape: UnevenRoundedRectangle {
-        let radius: CGFloat = 24
-        switch region {
-        case .products: return UnevenRoundedRectangle(bottomLeadingRadius: radius, bottomTrailingRadius: radius)
-        case .marketing: return UnevenRoundedRectangle(bottomTrailingRadius: radius, topTrailingRadius: radius)
-        case .development: return UnevenRoundedRectangle(topLeadingRadius: radius, bottomLeadingRadius: radius)
-        }
+    private var islandShape: RoundedRectangle {
+        RoundedRectangle(cornerRadius: region == .products ? 42 : 28, style: .continuous)
     }
 
     var body: some View {
@@ -52,8 +47,20 @@ struct DashboardView: View {
         }
         .scrollIndicators(.hidden)
         .padding(.vertical, Self.railPadding)
-        .background(Color(white: 0.045), in: railShape)
-        .clipShape(railShape)
+        .background {
+            if horizontal {
+                islandShape.fill(.black)
+            } else {
+                islandShape.fill(.ultraThinMaterial)
+                    .environment(\.colorScheme, .dark)
+                    .overlay { islandShape.fill(.black.opacity(0.34)) }
+            }
+        }
+        .clipShape(islandShape)
+        .overlay {
+            islandShape.strokeBorder(.white.opacity(0.17), lineWidth: 1)
+                .allowsHitTesting(false)
+        }
         .accessibilityLabel(region.title)
         .alert("Could not open link", isPresented: Binding(
             get: { failedURL != nil }, set: { if !$0 { failedURL = nil } }
