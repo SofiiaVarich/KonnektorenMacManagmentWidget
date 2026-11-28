@@ -38,7 +38,7 @@ target = add('PBXNativeTarget', name='KonnektorenWidget', productName='Konnektor
                  GENERATE_INFOPLIST_FILE='YES', INFOPLIST_FILE=str(project.parent / 'Widget-Info.plist'),
                  SWIFT_VERSION='5.0', APPLICATION_EXTENSION_API_ONLY='YES', SKIP_INSTALL='YES',
                  ENABLE_APP_SANDBOX='YES', CODE_SIGN_IDENTITY='-', CODE_SIGN_STYLE='Manual',
-                 MARKETING_VERSION='1.0', CURRENT_PROJECT_VERSION='5')))
+                 MARKETING_VERSION='1.0', CURRENT_PROJECT_VERSION='8')))
 root_object = add('PBXProject', mainGroup=main, productRefGroup=products, targets=[target],
                   compatibilityVersion='Xcode 14.0', projectDirPath='', projectRoot='',
                   buildConfigurationList=configuration(dict(SDKROOT='macosx', MACOSX_DEPLOYMENT_TARGET='14.0')))

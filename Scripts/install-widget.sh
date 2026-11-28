@@ -20,7 +20,7 @@ import pathlib, plistlib, sys
 app, ext, stage = map(pathlib.Path, sys.argv[1:4])
 sdk_version = sys.argv[4]
 base = dict(CFBundleName='Konnektoren', CFBundleDisplayName='Konnektoren',
-            CFBundleVersion='5', CFBundleShortVersionString='1.0', LSMinimumSystemVersion='14.0',
+            CFBundleVersion='8', CFBundleShortVersionString='1.0', LSMinimumSystemVersion='14.0',
                         CFBundleSupportedPlatforms=['MacOSX'], DTPlatformName='macosx',
                         DTPlatformVersion=sdk_version, DTSDKName=f'macosx{sdk_version}',
             CFBundleInfoDictionaryVersion='6.0', CFBundleDevelopmentRegion='en')

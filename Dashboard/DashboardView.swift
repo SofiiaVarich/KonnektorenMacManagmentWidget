@@ -27,6 +27,16 @@ struct DashboardView: View {
     let region: DashboardRegion
     let catalog: LinkCatalog
     @State private var failedURL: URL?
+    static let railPadding: CGFloat = 8
+
+    private var railShape: UnevenRoundedRectangle {
+        let radius: CGFloat = 24
+        switch region {
+        case .products: return UnevenRoundedRectangle(bottomLeadingRadius: radius, bottomTrailingRadius: radius)
+        case .marketing: return UnevenRoundedRectangle(bottomTrailingRadius: radius, topTrailingRadius: radius)
+        case .development: return UnevenRoundedRectangle(topLeadingRadius: radius, bottomLeadingRadius: radius)
+        }
+    }
 
     var body: some View {
         let horizontal = region == .products
@@ -34,13 +44,16 @@ struct DashboardView: View {
         ScrollView(horizontal ? .horizontal : .vertical) {
             layout {
                 ForEach(region.links(in: catalog)) { link in
-                    LinkBubble(link: link) {
+                    LinkBubble(link: link, compact: !horizontal) {
                         if !BrowserOpener().open(link.url) { failedURL = link.url }
                     }
                 }
             }
         }
         .scrollIndicators(.hidden)
+        .padding(.vertical, Self.railPadding)
+        .background(Color(white: 0.045), in: railShape)
+        .clipShape(railShape)
         .accessibilityLabel(region.title)
         .alert("Could not open link", isPresented: Binding(
             get: { failedURL != nil }, set: { if !$0 { failedURL = nil } }

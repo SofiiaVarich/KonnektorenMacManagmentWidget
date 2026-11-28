@@ -4,10 +4,12 @@ import SwiftUI
 
 struct LinkBubble: View {
     static let width: CGFloat = 144
-    static let height: CGFloat = 74
+    static let sideWidth: CGFloat = 104
+    static let height: CGFloat = 66
     private static let diameter: CGFloat = 40
 
     let link: DashboardLink
+    let compact: Bool
     let action: () -> Void
     @State private var hovering = false
 
@@ -18,13 +20,15 @@ struct LinkBubble: View {
                 .foregroundStyle(.white)
                 .frame(width: Self.diameter, height: Self.diameter)
                 .background {
-                    Circle().fill(.linearGradient(colors: [tint, Color(white: 0.13)],
-                                                 startPoint: .topLeading, endPoint: .bottomTrailing))
+                    Circle().fill(Color(white: 0.12))
                 }
-                .overlay { Circle().strokeBorder(.white.opacity(0.72), lineWidth: 1) }
+                .overlay {
+                                    Circle().strokeBorder(tint.gradient, lineWidth: 2.5)
+                                        .shadow(color: tint.opacity(0.45), radius: 3)
+                                }
                 .accessibilityHidden(true)
         }
-        .buttonStyle(ElasticBubbleStyle(name: link.name, hovering: hovering))
+        .buttonStyle(ElasticBubbleStyle(name: link.name, width: compact ? Self.sideWidth : Self.width, hovering: hovering))
         .onHover { hovering = $0 }
         .help("\(link.name) — \(link.url.absoluteString)")
         .accessibilityLabel(link.name)
@@ -49,6 +53,7 @@ struct LinkBubble: View {
 
 private struct ElasticBubbleStyle: ButtonStyle {
     let name: String
+    let width: CGFloat
     let hovering: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -74,10 +79,10 @@ private struct ElasticBubbleStyle: ButtonStyle {
                 .truncationMode(.middle)
                 .padding(.horizontal, 6)
                 .padding(.vertical, 3)
-                .background(Color(white: 0.13), in: Capsule())
+
                 .padding(.horizontal, 3)
         }
-        .frame(width: LinkBubble.width, height: LinkBubble.height)
+        .frame(width: width, height: LinkBubble.height)
         .contentShape(Rectangle())
     }
 }

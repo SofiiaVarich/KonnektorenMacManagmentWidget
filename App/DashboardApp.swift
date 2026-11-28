@@ -17,7 +17,7 @@ final class DashboardApp: NSObject, NSApplicationDelegate {
 
     func application(_ application: NSApplication, open urls: [URL]) {
         guard let catalog else { return }
-        let links = catalog.links(in: .products) + catalog.links(in: .development)
+        let links = LinkCategory.allCases.flatMap { catalog.links(in: $0) }
         for url in urls {
             guard let id = WidgetRoute.linkID(from: url), let link = links.first(where: { $0.id == id }) else { continue }
             _ = BrowserOpener().open(link.url)

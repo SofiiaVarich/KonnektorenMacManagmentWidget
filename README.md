@@ -127,7 +127,7 @@ Edit `Resources/links.json` and rebuild to configure the dashboard. To add a pro
 
 ## Native desktop widget
 
-Install or update the local app and WidgetKit extension with `sh Scripts/install-widget.sh` (requires Xcode). Then right-click the macOS desktop, select **Edit Widgets**, search for **Konnektoren**, and add the medium widget. It opens links in the default browser through the installed app. Unlike the floating strips, it does not stay above other windows.
+Install or update the local app and WidgetKit extension with `sh Scripts/install-widget.sh` (requires Xcode). Then right-click the macOS desktop, select **Edit Widgets**, search for **Konnektoren**, and add the Large widget, the only supported size. It places products at the top, Marketing & Social on the left, and Development on the right. If you already placed a Medium widget, remove it and add the Large one. It opens links in the default browser through the installed app. Unlike the floating strips, it does not stay above other windows.
 
 ## Start at login
 
