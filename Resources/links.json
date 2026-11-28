@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "links": [
+    {"id":"konnektoren-workspace-dashboard","name":"Workspace","icon":"folder.fill","url":"http://127.0.0.1:8080/","category":"products","priority":3,"enabled":true},
     {"id":"konnektoren","name":"konnektoren.help","icon":"character.bubble.fill","url":"https://konnektoren.help/","category":"products","priority":1,"enabled":true},
     {"id":"konnektoren-music","name":"music.konnektoren.help","icon":"headphones","url":"https://music.konnektoren.help/","category":"products","priority":2,"enabled":true},
     {"id":"instagram","name":"Instagram","icon":"camera","url":"https://www.instagram.com/","category":"social","priority":1,"enabled":true},

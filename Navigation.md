@@ -6,7 +6,7 @@ Konnektoren is a launcher with three floating panels on the primary display. Sel
 
 | Region | What it does |
 | --- | --- |
-| **Konnektoren Products** | Shows enabled `products` links in a horizontally scrollable strip. The bundled links are `konnektoren.help` and `music.konnektoren.help`. If none are enabled, the strip is hidden. |
+| **Konnektoren Products** | Shows enabled `products` links in a horizontally scrollable strip. The bundled links are `konnektoren.help`, `music.konnektoren.help`, and **Workspace**. Workspace opens the existing Konnektoren Tools dashboard at `http://127.0.0.1:8080/`; if it is not running, start it separately with `k9n serve`. If none are enabled, the strip is hidden. |
 | **Marketing & Social** | Groups links in this order: Social profiles, Management, Content creation, and Analytics. The groups are shown as one icon column without headings. Discovery tools follow Analytics; there are no live results. |
 
 | **Development** | Shows a vertical list of development links. The bundled catalog places GitLab directly below GitHub and uses `https://gitlab.com/` as its default destination. |

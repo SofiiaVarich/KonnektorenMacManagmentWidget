@@ -22,6 +22,10 @@ struct QuickLinksProvider: TimelineProvider {
 }
 
 @main
+struct KonnektorenWidgetBundle: WidgetBundle {
+    var body: some Widget { KonnektorenWidget() }
+}
+
 struct KonnektorenWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "KonnektorenQuickLinks", provider: QuickLinksProvider()) { entry in
