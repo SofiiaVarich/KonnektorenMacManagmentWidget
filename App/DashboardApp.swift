@@ -12,6 +12,18 @@ final class DashboardApp: NSObject, NSApplicationDelegate {
 
     private var isFolded = false
 
+    private lazy var catalog: LinkCatalog? = Bundle.module.url(forResource: "links", withExtension: "json")
+        .flatMap { try? LinkCatalog.load(Data(contentsOf: $0)) }
+
+    func application(_ application: NSApplication, open urls: [URL]) {
+        guard let catalog else { return }
+        let links = catalog.links(in: .products) + catalog.links(in: .development)
+        for url in urls {
+            guard let id = WidgetRoute.linkID(from: url), let link = links.first(where: { $0.id == id }) else { continue }
+            _ = BrowserOpener().open(link.url)
+        }
+    }
+
     static func main() {
         let app = NSApplication.shared
         let delegate = DashboardApp()
@@ -21,8 +33,7 @@ final class DashboardApp: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        guard let url = Bundle.module.url(forResource: "links", withExtension: "json"),
-              let catalog = try? LinkCatalog.load(Data(contentsOf: url)) else {
+        guard let catalog else {
             let alert = NSAlert()
             alert.messageText = "Links could not be loaded"
             alert.informativeText = "The bundled catalog is missing or invalid. Rebuild or reinstall the dashboard."

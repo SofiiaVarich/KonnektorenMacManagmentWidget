@@ -125,9 +125,13 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcrun swift run Konnekt
 
 Edit `Resources/links.json` and rebuild to configure the dashboard. To add a product, use `products` as its category. Icons are SF Symbol names for now. In-app editing and live trend data are not implemented.
 
+## Native desktop widget
+
+Install or update the local app and WidgetKit extension with `sh Scripts/install-widget.sh` (requires Xcode). Then right-click the macOS desktop, select **Edit Widgets**, search for **Konnektoren**, and add the medium widget. It opens links in the default browser through the installed app. Unlike the floating strips, it does not stay above other windows.
+
 ## Start at login
 
-The per-user LaunchAgent `help.konnektoren.dashboard` starts the dashboard when you log in to macOS, without opening Zed or Terminal. It runs the existing `.build/debug/KonnektorenDashboard` executable directly. If you clean `.build`, rebuild before the next login; if you move the repository, update the executable path in the LaunchAgent.
+The per-user LaunchAgent `help.konnektoren.dashboard` starts the dashboard when you log in to macOS, without opening Zed or Terminal. On this Mac it runs the executable inside `~/Applications/Konnektoren.app`. Re-run the widget installer to update that copy; cleaning `.build` does not affect the installed app.
 
 To disable automatic startup, unload and remove its plist:
 

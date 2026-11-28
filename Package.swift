@@ -9,7 +9,7 @@ let package = Package(
         .target(name: "Catalog", path: "Catalog"),
         .executableTarget(
             name: "KonnektorenDashboard", dependencies: ["Catalog"], path: ".",
-            exclude: ["Catalog", "Tests", "README.md", "ARCHITECTURE.md", "DESIGN.md", "Navigation.md"],
+            exclude: ["Catalog", "Tests", "Widget", "Scripts", "README.md", "ARCHITECTURE.md", "DESIGN.md", "Navigation.md"],
             sources: ["App", "Dashboard", "Platform"],
             resources: [.process("Resources")]
         ),
