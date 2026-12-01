@@ -27,6 +27,7 @@ struct DashboardView: View {
     let region: DashboardRegion
     let catalog: LinkCatalog
     @State private var failedURL: URL?
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     static let railPadding: CGFloat = 8
 
     private var islandShape: RoundedRectangle {
@@ -49,12 +50,20 @@ struct DashboardView: View {
         .padding(.vertical, Self.railPadding)
         .background {
             if horizontal {
-                islandShape.fill(.black)
+                islandShape.fill(.linearGradient(colors: [Color(white: 0.10), .black, .black],
+                                                  startPoint: .top, endPoint: .bottom))
+            } else if reduceTransparency {
+                islandShape.fill(Color(white: 0.16))
             } else {
                 islandShape.fill(.ultraThinMaterial)
                     .environment(\.colorScheme, .dark)
                     .overlay { islandShape.fill(.black.opacity(0.34)) }
             }
+        }
+        .overlay {
+            islandShape.fill(.linearGradient(colors: [.white.opacity(horizontal ? 0.04 : 0.10), .clear],
+                                             startPoint: .topLeading, endPoint: .center))
+                .allowsHitTesting(false)
         }
         .clipShape(islandShape)
         .overlay {

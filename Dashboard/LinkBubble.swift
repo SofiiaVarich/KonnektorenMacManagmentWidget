@@ -13,6 +13,8 @@ struct LinkBubble: View {
     let action: () -> Void
     @State private var hovering = false
 
+    private let iconShape = RoundedRectangle(cornerRadius: 11, style: .continuous)
+
     var body: some View {
         Button(action: action) {
             Image(systemName: symbol)
@@ -20,14 +22,14 @@ struct LinkBubble: View {
                 .foregroundStyle(.white)
                 .frame(width: Self.diameter, height: Self.diameter)
                 .background {
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                            .fill(.linearGradient(colors: [tint, tint.opacity(0.65)],
-                                                                  startPoint: .topLeading, endPoint: .bottomTrailing))
+                    iconShape.fill(tint.gradient)
+                        .overlay {
+                            iconShape.fill(.linearGradient(colors: [.white.opacity(0.28), .clear, .black.opacity(0.24)],
+                                                           startPoint: .topLeading, endPoint: .bottomTrailing))
+                        }
                 }
-                .overlay {
-                                    RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .strokeBorder(.white.opacity(0.22), lineWidth: 1)
-                                }
+                .overlay { iconShape.strokeBorder(.white.opacity(0.28), lineWidth: 1) }
+                .shadow(color: .black.opacity(0.38), radius: 3, y: 2)
                 .accessibilityHidden(true)
         }
         .buttonStyle(ElasticBubbleStyle(name: link.name, width: compact ? Self.sideWidth : Self.width, hovering: hovering))
